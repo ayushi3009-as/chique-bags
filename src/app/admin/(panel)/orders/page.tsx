@@ -26,7 +26,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHead title="Orders" subtitle={`${total} order${total === 1 ? "" : "s"}`} />
+      <PageHead title="Orders" subtitle={`${total} order${total === 1 ? "" : "s"}`} action={<Link href="/admin/orders/bulk-update" className="btn btn-dark btn-sm">Update orders from a CSV file</Link>} />
       <details className="mb-5">
         <summary className="btn btn-line btn-sm inline-flex cursor-pointer list-none">Download bills for accounting</summary>
         <div className="mt-3"><BillsPicker /></div>
