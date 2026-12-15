@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { adminGuard, fail, ok, parseBody } from "@/lib/api";
 import { getAdminUser } from "@/lib/auth";
-import { createReturn } from "@/lib/returns";
+import { createReturn, refundBlockedReason } from "@/lib/returns";
 import { returnBody } from "@/lib/return-schema";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +18,8 @@ export async function POST(req: Request) {
   const order = await prisma.order.findUnique({ where: { id: d.orderId }, include: { items: true } });
   if (!order) return fail("Order not found.", 404);
   if (order.paymentStatus === "UNPAID" || order.paymentStatus === "FAILED") return fail("This order was never paid.", 400);
+  const blocked = refundBlockedReason(order.status);
+  if (blocked) return fail(blocked, 409);
 
   const res = await createReturn({ order, userId: order.userId, reason: d.reason, details: d.details, photos: d.photos, items: d.items, byAdmin: { name: admin?.name ?? "Store" } });
   if (!res.ok) return fail(res.error, res.status);

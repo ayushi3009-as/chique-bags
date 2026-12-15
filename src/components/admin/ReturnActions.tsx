@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { ReturnStatus } from "@prisma/client";
 import { formatINR } from "@/lib/utils";
 
-export default function ReturnActions({ id, status, suggested, remaining }: { id: string; status: ReturnStatus; suggested: number; remaining: number }) {
+export default function ReturnActions({ id, status, suggested, remaining, refundBlocked = null, canRestock = true }: { id: string; status: ReturnStatus; suggested: number; remaining: number; refundBlocked?: string | null; canRestock?: boolean }) {
   const router = useRouter();
   const [note, setNote] = useState("");
   const [amount, setAmount] = useState<number | "">(Math.min(suggested, remaining));
@@ -47,13 +47,16 @@ export default function ReturnActions({ id, status, suggested, remaining }: { id
         {!finished && <button className="btn btn-line btn-sm" disabled={busy || !note.trim()} onClick={() => act({ action: "note", note }, "Note saved to the history.")}>Save note only</button>}
       </div>
 
-      {canRefund && (
+      {canRefund && refundBlocked && <p className="border-t border-line pt-5 text-sm font-medium text-berry">{refundBlocked}</p>}
+      {canRefund && !refundBlocked && (
         <div className="space-y-4 border-t border-line pt-5">
           <h3 className="text-sm font-semibold">Issue refund</h3>
           <p className="text-xs text-muted">Refunded to the customer's original payment method through Razorpay. You can refund up to {formatINR(remaining)} on this order.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="label" htmlFor="ra-amt">Refund amount (₹)</label><input id="ra-amt" type="number" min={1} max={remaining} className="input" value={amount} onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))} /></div>
-            <label className="flex items-center gap-2 self-end pb-3 text-sm"><input type="checkbox" checked={restock} onChange={(e) => setRestock(e.target.checked)} className="h-4 w-4 accent-[#241f1a]" /> Put the item(s) back in stock</label>
+            {canRestock && (
+              <label className="flex items-center gap-2 self-end pb-3 text-sm"><input type="checkbox" checked={restock} onChange={(e) => setRestock(e.target.checked)} className="h-4 w-4 accent-[#241f1a]" /> Put the item(s) back in stock</label>
+            )}
           </div>
           <button
             className="btn btn-dark btn-sm"

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import ReturnActions from "@/components/admin/ReturnActions";
 import ReturnTimeline, { ReturnStatusBadge } from "@/components/store/ReturnTimeline";
 import { prisma } from "@/lib/db";
-import { REASON_LABEL, suggestedRefund, type ReturnItemSnapshot } from "@/lib/returns";
+import { REASON_LABEL, refundBlockedReason, suggestedRefund, type ReturnItemSnapshot } from "@/lib/returns";
 import { formatDate, formatINR } from "@/lib/utils";
 
 export const metadata = { title: "Return request" };
@@ -53,7 +53,7 @@ export default async function AdminReturnDetail({ params }: { params: Promise<{ 
             <p className="mt-3 flex justify-between border-t border-line pt-3 text-sm font-semibold"><span>Suggested refund</span><span>{formatINR(suggestedRefund(items))}</span></p>
           </section>
 
-          <ReturnActions id={r.id} status={r.status} suggested={suggestedRefund(items)} remaining={remaining} />
+          <ReturnActions id={r.id} status={r.status} suggested={suggestedRefund(items)} remaining={remaining} refundBlocked={refundBlockedReason(r.order.status)} canRestock={r.order.status !== "CANCELLED"} />
         </div>
 
         <div className="space-y-6">

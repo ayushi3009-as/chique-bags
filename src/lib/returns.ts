@@ -45,6 +45,17 @@ export function canRequestReturn(order: Pick<Order, "status" | "deliveredAt" | "
   return order.status === "DELIVERED" && order.paymentStatus !== "REFUNDED" && order.refundedAmount < order.total && returnDeadline(order) > new Date();
 }
 
+/**
+ * Why the store cannot record a return or a refund on an order yet, or null when it can.
+ * Orders that have not been delivered must be cancelled first: cancelling puts the stock back and refunds an online payment,
+ * so a refund recorded on a live order would leave it Confirmed (still to be packed and counted as a sale) with its money already returned.
+ */
+export function refundBlockedReason(status: string): string | null {
+  if (status === "DELIVERED" || status === "CANCELLED") return null;
+  if (status === "SHIPPED") return "This order is still on its way. A return or refund can be recorded once it is delivered.";
+  return "Cancel this order first (Manage order, then Cancel order). Cancelling puts the stock back and refunds an online payment automatically. A refund can only be recorded after that.";
+}
+
 async function nextReturnNumber(tx: Tx): Promise<string> {
   const year = new Date().getFullYear();
   const c = await tx.returnCounter.upsert({ where: { year }, create: { year, seq: 1 }, update: { seq: { increment: 1 } } });
@@ -158,6 +169,10 @@ async function issueRefund(
   if (order.paymentStatus === "UNPAID" || order.paymentStatus === "FAILED") return { ok: false, status: 409, error: "This order was never paid." };
   const remaining = order.total - order.refundedAmount;
   const amount = Math.round(act.amount);
+  const blocked = refundBlockedReason(order.status);
+  if (blocked) return { ok: false, status: 409, error: blocked };
+  // A cancelled order already put its stock back when it was cancelled: doing it again would count the bag twice.
+  const putBack = act.restock && order.status !== "CANCELLED";
   if (!Number.isFinite(amount) || amount < 1) return { ok: false, status: 400, error: "Enter a refund amount." };
   if (amount > remaining) return { ok: false, status: 400, error: `You can refund at most ₹${remaining.toLocaleString("en-IN")} on this order.` };
 
@@ -185,7 +200,7 @@ async function issueRefund(
       data: { refundedAmount: newRefunded, paymentStatus: newRefunded >= order.total ? "REFUNDED" : "PARTIALLY_REFUNDED" },
     });
     let restocked = req.restocked;
-    if (act.restock && !req.restocked) {
+    if (putBack && !req.restocked) {
       const items = req.items as unknown as ReturnItemSnapshot[];
       for (const it of items) {
         const orderItem = order.items.find((o) => o.id === it.orderItemId);

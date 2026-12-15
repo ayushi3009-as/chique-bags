@@ -8,7 +8,7 @@ import OrderControls from "@/components/admin/OrderControls";
 import OrderDetailsEditor from "@/components/admin/OrderDetailsEditor";
 import ReturnRequestForm from "@/components/store/ReturnRequestForm";
 import { ReturnStatusBadge } from "@/components/store/ReturnTimeline";
-import { REASON_LABEL } from "@/lib/returns";
+import { REASON_LABEL, refundBlockedReason } from "@/lib/returns";
 import StatusBadge from "@/components/store/StatusBadge";
 import { prisma } from "@/lib/db";
 import { formatDate, formatINR } from "@/lib/utils";
@@ -76,7 +76,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           </section>
           <section className="card space-y-4 p-6">
             <h2 className="font-serif text-lg font-semibold">Returns &amp; refunds</h2>
-            {order.refundedAmount > 0 && <p className="bg-cream p-3 text-sm">Refunded so far: <strong>{formatINR(order.refundedAmount)}</strong> of {formatINR(order.total)}</p>}
+            {order.refundedAmount > 0 && <p className="bg-red-50 p-3 text-sm text-red-800">Refunded so far: <strong>{formatINR(order.refundedAmount)}</strong> of {formatINR(order.total)}</p>}
             {order.returns.length > 0 ? (
               <ul className="divide-y divide-line text-sm">
                 {order.returns.map((r) => (
@@ -87,7 +87,10 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
                 ))}
               </ul>
             ) : <p className="text-sm text-muted">No returns on this order.</p>}
-            {order.paymentStatus !== "UNPAID" && order.paymentStatus !== "FAILED" && order.paymentStatus !== "REFUNDED" && (
+            {order.paymentStatus !== "UNPAID" && order.paymentStatus !== "FAILED" && order.paymentStatus !== "REFUNDED" && refundBlockedReason(order.status) && (
+              <p className="bg-blush p-3 text-sm font-medium text-berry">{refundBlockedReason(order.status)}</p>
+            )}
+            {order.paymentStatus !== "UNPAID" && order.paymentStatus !== "FAILED" && order.paymentStatus !== "REFUNDED" && !refundBlockedReason(order.status) && (
               <ReturnRequestForm mode="admin" orderId={order.id} items={order.items.map((i) => ({ id: i.id, name: i.name, variantName: i.variantName, quantity: i.quantity, price: i.price }))} />
             )}
           </section>
@@ -109,7 +112,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           <section className="card space-y-1 p-6 text-sm">
             <h2 className="mb-2 font-serif text-lg font-semibold">Payment</h2>
             <p>Online (Razorpay)</p>
-            <p className="text-muted">Status: {order.paymentStatus.toLowerCase().replace("_", " ")}{order.paidAt && ` · ${formatDate(order.paidAt, true)}`}</p>
+            <p className={order.refundedAmount > 0 ? "font-semibold text-red-700" : "text-muted"}>Status: {order.paymentStatus.toLowerCase().replace("_", " ")}{order.paidAt && ` · ${formatDate(order.paidAt, true)}`}</p>
             {order.razorpayPaymentId && (
               <p className="break-all text-xs text-muted">
                 Payment ID: {order.razorpayPaymentId}

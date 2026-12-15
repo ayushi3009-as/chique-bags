@@ -104,7 +104,7 @@ export default function OrdersTable({ orders }: { orders: OrderRow[] }) {
                 <td className={td}>{o.customerName}<br /><span className="text-xs text-muted">{o.customerEmail || "no email"}</span></td>
                 <td className={`${td} text-muted`}>{o.date}</td>
                 <td className={td}>{o.items}</td>
-                <td className={`${td} text-xs`}>{o.payment}</td>
+                <td className={`${td} text-xs ${o.payment.includes("refunded") ? "font-semibold text-red-700" : ""}`}>{o.payment}</td>
                 <td className={td}><StatusBadge status={o.status} /></td>
                 <td className={`${td} font-semibold`}>{o.total}</td>
               </tr>
