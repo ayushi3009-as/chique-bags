@@ -1,51 +1,51 @@
 {
   "site": {
-    "banner-new-season": "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727683/chique-bags/stock/banner-new-season.webp",
-    "banner-gifting": "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727683/chique-bags/stock/banner-gifting.webp",
-    "banner-collection": "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727683/chique-bags/stock/banner-collection.webp",
-    "gift-box": "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727682/chique-bags/stock/gift-box.webp",
-    "story": "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727682/chique-bags/stock/story.webp",
-    "category-crossbody": "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727682/chique-bags/stock/category-crossbody.webp"
+    "banner-new-season": "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/banner-new-season/1800.webp",
+    "banner-gifting": "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/banner-gifting/1800.webp",
+    "banner-collection": "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/banner-collection/1800.webp",
+    "gift-box": "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/gift-box/1800.webp",
+    "story": "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/story/1800.webp",
+    "category-crossbody": "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/category-crossbody/1800.webp"
   },
   "products": {
     "the-petite-crescent-sling": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727681/chique-bags/stock/the-petite-crescent-sling-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/the-petite-crescent-sling-1/1800.webp"
     ],
     "aura-quilted-chain-clutch": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727681/chique-bags/stock/aura-quilted-chain-clutch-1.webp",
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727680/chique-bags/stock/aura-quilted-chain-clutch-2.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/aura-quilted-chain-clutch-1/1800.webp",
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/aura-quilted-chain-clutch-2/1800.webp"
     ],
     "coral-chain-sling": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727680/chique-bags/stock/coral-chain-sling-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/coral-chain-sling-1/1800.webp"
     ],
     "rose-quilted-top-handle-bag": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727680/chique-bags/stock/rose-quilted-top-handle-bag-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/rose-quilted-top-handle-bag-1/1800.webp"
     ],
     "blush-turn-lock-satchel": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727680/chique-bags/stock/blush-turn-lock-satchel-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/blush-turn-lock-satchel-1/1800.webp"
     ],
     "petal-pink-mini-flap-bag": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727679/chique-bags/stock/petal-pink-mini-flap-bag-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/petal-pink-mini-flap-bag-1/1800.webp"
     ],
     "midnight-bucket-chain-bag": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727679/chique-bags/stock/midnight-bucket-chain-bag-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/midnight-bucket-chain-bag-1/1800.webp"
     ],
     "saddle-tan-crossbody": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727678/chique-bags/stock/saddle-tan-crossbody-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/saddle-tan-crossbody-1/1800.webp"
     ],
     "metro-daily-camera-pouch": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727678/chique-bags/stock/metro-daily-camera-pouch-1.webp",
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727677/chique-bags/stock/metro-daily-camera-pouch-2.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/metro-daily-camera-pouch-1/1800.webp",
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/metro-daily-camera-pouch-2/1800.webp"
     ],
     "cognac-woven-chain-tote": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727677/chique-bags/stock/cognac-woven-chain-tote-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/cognac-woven-chain-tote-1/1800.webp"
     ],
     "slate-buckle-satchel": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727677/chique-bags/stock/slate-buckle-satchel-1.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/slate-buckle-satchel-1/1800.webp"
     ],
     "cocoa-leather-messenger": [
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727677/chique-bags/stock/cocoa-leather-messenger-1.webp",
-      "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727676/chique-bags/stock/cocoa-leather-messenger-2.webp"
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/cocoa-leather-messenger-1/1800.webp",
+      "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/img/chique-bags/stock/cocoa-leather-messenger-2/1800.webp"
     ]
   }
 }

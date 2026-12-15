@@ -14,22 +14,22 @@ export interface Reel {
 export const REELS: Reel[] = [
   {
     id: "reel001",
-    video: "https://res.cloudinary.com/kfpvurcg/video/upload/v1796727195/chique-bags/reels/reel001.mp4",
-    poster: "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727196/chique-bags/reels/reel001-poster.jpg",
+    video: "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/media/chique-bags/reels/reel001.mp4",
+    poster: "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/media/chique-bags/reels/reel001-poster.jpg",
     url: "https://www.instagram.com/reel/DdEtroqhCGx/",
     label: "Chique Bags reel 1",
   },
   {
     id: "reel002",
-    video: "https://res.cloudinary.com/kfpvurcg/video/upload/v1796727198/chique-bags/reels/reel002.mp4",
-    poster: "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727199/chique-bags/reels/reel002-poster.jpg",
+    video: "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/media/chique-bags/reels/reel002.mp4",
+    poster: "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/media/chique-bags/reels/reel002-poster.jpg",
     url: "https://www.instagram.com/reel/DfP2pmgB0tD/",
     label: "Chique Bags reel 2",
   },
   {
     id: "reel003",
-    video: "https://res.cloudinary.com/kfpvurcg/video/upload/v1796727200/chique-bags/reels/reel003.mp4",
-    poster: "https://res.cloudinary.com/kfpvurcg/image/upload/v1796727201/chique-bags/reels/reel003-poster.jpg",
+    video: "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/media/chique-bags/reels/reel003.mp4",
+    poster: "https://pub-a530392702f54ee990f0d1ac4ef557c7.r2.dev/media/chique-bags/reels/reel003-poster.jpg",
     url: "https://www.instagram.com/reel/DfPQCV3Pqvk/",
     label: "Chique Bags reel 3",
   },
