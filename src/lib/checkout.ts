@@ -7,6 +7,7 @@ import { findPaidPayment, getKeyId, getRazorpay, isGatewayConfigured, isSimulate
 import { sendOrderCancelled, sendOrderConfirmation, sendOwnerNewOrder } from "@/lib/emails";
 import { ensureInvoiceNumber } from "@/lib/gst";
 import { lookupPincode } from "@/lib/pincode";
+import { GIFT_NOTE_MAX, giftBoxLabels, unitsOf } from "@/lib/gift";
 import { photosForColour } from "@/lib/product-images";
 import { nameWithColour } from "@/lib/product-name";
 import type { AddressInput } from "@/lib/validations";
@@ -41,6 +42,8 @@ export type PriceResult =
       discount: number;
       shipping: number;
       giftFee: number;
+      /** How many gift boxes were priced (each costs the gift box price). */
+      giftBoxes: number;
       total: number;
       couponCode: string | null;
       couponError: string | null;
@@ -51,7 +54,7 @@ export type PriceResult =
 /** The server is the only source of truth for prices, discounts, shipping and stock. */
 export async function priceCart(
   items: CartLineInput[],
-  opts: { couponCode?: string | null; userId?: string | null; email?: string | null; giftBox?: boolean } = {}
+  opts: { couponCode?: string | null; userId?: string | null; email?: string | null; giftBoxes?: number } = {}
 ): Promise<PriceResult> {
   const merged = new Map<string, number>();
   for (const it of items) merged.set(it.variantId, (merged.get(it.variantId) ?? 0) + it.quantity);
@@ -111,7 +114,9 @@ export async function priceCart(
   }
 
   const shipping = 0; // free shipping on every order
-  const giftFee = opts.giftBox && settings.giftBoxEnabled ? settings.giftBoxFee : 0;
+  // Each gift box costs the gift box price. There can be one box for the whole order, or one for each item, never more than items.
+  const giftBoxes = settings.giftBoxEnabled ? Math.min(Math.max(Math.floor(opts.giftBoxes ?? 0), 0), unitsOf(lines)) : 0;
+  const giftFee = giftBoxes * settings.giftBoxFee;
   const total = Math.max(0, subtotal - discount + shipping + giftFee);
 
   return {
@@ -122,6 +127,7 @@ export async function priceCart(
     discount,
     shipping,
     giftFee,
+    giftBoxes,
     total,
     couponCode,
     couponError,
@@ -206,8 +212,10 @@ export interface CreateOrderInput {
   items: CartLineInput[];
   couponCode?: string | null;
   expectedTotal?: number;
-  giftBox?: boolean;
-  giftNote?: string | null;
+  /** How many gift boxes: 0 for none, 1 for the whole order, or one for each item. */
+  giftBoxes?: number;
+  /** The message for each box's card, in box order. */
+  giftNotes?: string[];
 }
 
 export type CreateOrderResult =
@@ -229,10 +237,14 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
     return { ok: false, status: 503, error: "Online payment is not available right now. Please try again later." };
   }
 
-  if (input.giftBox && !settings.giftBoxEnabled) {
+  const wantedBoxes = Math.max(0, Math.floor(input.giftBoxes ?? 0));
+  if (wantedBoxes > 0 && !settings.giftBoxEnabled) {
     return { ok: false, status: 400, error: "Gift boxes aren't available right now." };
   }
-  const priced = await priceCart(input.items, { couponCode: input.couponCode, userId: input.userId, email: input.email, giftBox: input.giftBox });
+  if (wantedBoxes > unitsOf(input.items)) {
+    return { ok: false, status: 400, code: "GIFT_BOXES", error: "You can't have more gift boxes than items in your bag." };
+  }
+  const priced = await priceCart(input.items, { couponCode: input.couponCode, userId: input.userId, email: input.email, giftBoxes: wantedBoxes });
 
   if (!priced.ok) return { ok: false, status: 409, error: priced.error, code: priced.code };
   if (priced.couponError) return { ok: false, status: 400, error: priced.couponError, code: "COUPON" };
@@ -268,9 +280,14 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
         mrpTotal: priced.mrpTotal,
         discount: priced.discount,
         shipping: priced.shipping,
-        giftBox: Boolean(input.giftBox),
+        giftBox: priced.giftBoxes > 0,
+        giftBoxCount: priced.giftBoxes,
         giftFee: priced.giftFee,
-        giftNote: input.giftBox ? input.giftNote?.trim() || null : null,
+        // One entry per box: what goes in it and the message for its card. The labels are worked out here, never taken from the browser.
+        giftNotes:
+          priced.giftBoxes > 0
+            ? giftBoxLabels(priced.lines, priced.giftBoxes).map((label, i) => ({ for: label, note: (input.giftNotes?.[i] ?? "").trim().slice(0, GIFT_NOTE_MAX) }))
+            : undefined,
         total: priced.total,
         couponCode: priced.couponCode,
         paymentMethod: "ONLINE",

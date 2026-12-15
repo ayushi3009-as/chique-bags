@@ -231,7 +231,9 @@ model Order {
   shipping        Int           @default(0)
   giftBox         Boolean       @default(false)
   giftFee         Int           @default(0)
-  giftNote        String?
+  giftNote        String? // the single note on orders placed before each box had its own
+  giftBoxCount    Int           @default(0) // how many gift boxes; giftBox is true whenever this is above 0
+  giftNotes       Json? // one entry per box: [{ for: "what goes in it", note: "text for its card" }]
   total           Int
   refundedAmount  Int           @default(0)
   invoiceNumber   String?       @unique

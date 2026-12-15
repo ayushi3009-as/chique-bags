@@ -1,3 +1,4 @@
+import { giftBoxCountOf, giftBoxWord, orderGiftBoxes } from "@/lib/gift";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -44,7 +45,12 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
             </li>
           ))}
         </ul>
-        {order.giftBox && <p className="border-t border-line py-3 text-sm text-muted">Gift box included{order.giftNote ? <> · note: <em>“{order.giftNote}”</em></> : null}</p>}
+        {giftBoxCountOf(order) > 0 && (
+          <div className="border-t border-line py-3 text-sm text-muted">
+            <p>{giftBoxCountOf(order) > 1 ? `${giftBoxCountOf(order)} gift boxes included` : "Gift box included"}</p>
+            {orderGiftBoxes(order).filter((b) => b.note).map((b, i) => <p key={i} className="mt-1">{giftBoxCountOf(order) > 1 && b.for ? `${b.for}: ` : "Note: "}<em>“{b.note}”</em></p>)}
+          </div>
+        )}
         <div className="flex justify-between border-t border-line pt-4 text-lg font-semibold">
           <span>Paid</span><span>{formatINR(order.total)}</span>
         </div>

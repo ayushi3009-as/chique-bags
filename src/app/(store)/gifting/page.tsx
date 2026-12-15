@@ -16,8 +16,8 @@ export default async function GiftingPage() {
   const [s, picks] = await Promise.all([getSettings(), getCards({ OR: [{ isBestSeller: true }, { isFeatured: true }] }, 4)]);
   const faqs = [
     ["Can I add a gift box to any bag?", "Yes. Every bag in the shop can be gift-wrapped. Tick “Add a gift box” at checkout."],
-    ["How much does it cost?", s.giftBoxFee > 0 ? `The gift box and note card are ${formatINR(s.giftBoxFee)} per order, however many bags are in it.` : "The gift box and note card are free."],
-    ["What goes on the note card?", "Anything up to 200 characters. We write it by hand and place it inside the box. The price is never shown."],
+    ["How much does it cost?", s.giftBoxFee > 0 ? `The gift box and note card are ${formatINR(s.giftBoxFee)} per box. With more than one bag you choose: all bags in one box (one fee), or each bag in its own box (one fee per bag).` : "The gift box and note card are free."],
+    ["What goes on the note card?", "Anything up to 200 characters. We write it by hand and place it inside the box. Every gift box has its own card, so if you choose a box for each bag you can write a different message for each. The price is never shown."],
     ["Can you send it straight to the person I'm gifting?", "Yes. Enter their address as the delivery address at checkout. The invoice isn't placed inside the box."],
   ];
 

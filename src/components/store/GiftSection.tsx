@@ -5,8 +5,8 @@ import { formatINR } from "@/lib/utils";
 
 const STEPS = [
   ["01", "Choose any bag", "Every bag in the shop can be gifted."],
-  ["02", "Add a gift box", "Tick one box at checkout for our signature box and ribbon."],
-  ["03", "Write your note", "Your message goes on a card tucked inside the box."],
+  ["02", "Add a gift box", "Tick the gift box at checkout. With more than one bag, put them all in one box or each in its own."],
+  ["03", "Write your note", "Your message goes on a card tucked inside each box."],
 ];
 
 export default function GiftSection({ image: custom, fee, full = false }: { image: string; fee: number; full?: boolean }) {
@@ -22,7 +22,7 @@ export default function GiftSection({ image: custom, fee, full = false }: { imag
           <p className="eyebrow">Gifting</p>
           <h2 className="h-display mt-4 text-4xl sm:text-5xl lg:text-[3.4rem]">Make it a gift, <em>in one tap</em></h2>
           <p className="mt-6 max-w-md leading-relaxed text-muted">
-            Add our signature gift box and a handwritten note to <span className="text-ink">any purchase</span> for {fee > 0 ? formatINR(fee) : "free"}. We pack it beautifully, you just tell us what to write.
+            Add our signature gift box and a handwritten note to <span className="text-ink">any purchase</span> {fee > 0 ? <>at {formatINR(fee)} per box</> : "for free"}. We pack it beautifully, you just tell us what to write.
           </p>
           <ol className="mt-9 divide-y divide-rose-soft/50 border-y border-rose-soft/50">
             {STEPS.map(([n, t, d]) => (

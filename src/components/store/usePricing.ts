@@ -9,6 +9,7 @@ export interface Pricing {
   discount: number;
   shipping: number;
   giftFee: number;
+  giftBoxes: number;
   total: number;
   couponCode: string | null;
   couponError: string | null;
@@ -17,7 +18,7 @@ export interface Pricing {
 }
 
 /** Asks the server for the real totals (prices, coupon, shipping) whenever the bag changes. */
-export function usePricing(items: CartItem[], couponCode: string | null, enabled = true, giftBox = false, userKey?: string) {
+export function usePricing(items: CartItem[], couponCode: string | null, enabled = true, giftBoxes = 0, userKey?: string) {
   const [data, setData] = useState<Pricing | null>(null);
   const [error, setError] = useState<{ message: string; variantId?: string } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -35,7 +36,7 @@ export function usePricing(items: CartItem[], couponCode: string | null, enabled
     fetch("/api/cart/price", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })), couponCode, giftBox }),
+      body: JSON.stringify({ items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })), couponCode, giftBoxes }),
       signal: ctrl.signal,
     })
       .then(async (res) => {
@@ -54,7 +55,7 @@ export function usePricing(items: CartItem[], couponCode: string | null, enabled
       .finally(() => setLoading(false));
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, couponCode, enabled, giftBox, userKey]);
+  }, [key, couponCode, enabled, giftBoxes, userKey]);
 
   return { data, error, loading };
 }

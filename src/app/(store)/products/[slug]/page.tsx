@@ -128,7 +128,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           <ul className="mt-8 grid gap-3 rounded-sm bg-cream p-5 text-sm">
             <li className="flex items-center gap-3"><Truck size={18} className="text-rose" /> Free shipping on every order · Delivered in 8–10 business days</li>
             <li className="flex items-center gap-3"><RotateCcw size={18} className="text-rose" /> Damaged or defective? Report it within 2 days of delivery for exchange</li>
-            {settings.giftBoxEnabled && <li className="flex items-center gap-3"><Gift size={18} className="text-rose" /> <span>Make it a gift: add a gift box &amp; note at checkout{settings.giftBoxFee > 0 ? ` (${formatINR(settings.giftBoxFee)})` : ""} · <Link href="/gifting" className="underline">Learn more</Link></span></li>}
+            {settings.giftBoxEnabled && <li className="flex items-center gap-3"><Gift size={18} className="text-rose" /> <span>Make it a gift: add a gift box &amp; note at checkout{settings.giftBoxFee > 0 ? ` (${formatINR(settings.giftBoxFee)} per box)` : ""} · <Link href="/gifting" className="underline">Learn more</Link></span></li>}
             <li className="flex items-center gap-3"><ShieldCheck size={18} className="text-rose" /> Secure prepaid payment · UPI, cards, net banking</li>
           </ul>
 

@@ -1,3 +1,4 @@
+import { giftBoxCountOf, orderGiftBoxes } from "@/lib/gift";
 import SyncPaymentButton from "@/components/admin/SyncPaymentButton";
 import Image from "next/image";
 import Link from "next/link";
@@ -34,10 +35,17 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
 
       {order.needsAttention && order.notes && <p className="mb-6 flex items-start gap-2 rounded-sm border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"><AlertTriangle size={18} className="mt-0.5 shrink-0" /> {order.notes}</p>}
 
-      {order.giftBox && (
+      {giftBoxCountOf(order) > 0 && (
         <section className="mb-6 rounded-sm border border-rose-soft bg-blush p-5 text-sm">
-          <p className="flex items-center gap-2 font-semibold text-berry"><Gift size={18} /> Pack this order in a gift box</p>
-          {order.giftNote ? <p className="mt-2 whitespace-pre-wrap text-base leading-relaxed">Note card: <em>“{order.giftNote}”</em></p> : <p className="mt-1 text-muted">No note was written.</p>}
+          <p className="flex items-center gap-2 font-semibold text-berry"><Gift size={18} /> {giftBoxCountOf(order) > 1 ? `Pack in ${giftBoxCountOf(order)} gift boxes, one note card for each` : "Pack this order in a gift box"}</p>
+          <ul className="mt-2 space-y-2">
+            {orderGiftBoxes(order).map((b, i) => (
+              <li key={i} className="whitespace-pre-wrap text-base leading-relaxed">
+                {giftBoxCountOf(order) > 1 && <span className="font-semibold">Box {i + 1}{b.for ? `: ${b.for}` : ""}. </span>}
+                {b.note ? <>Note card: <em>“{b.note}”</em></> : <span className="text-muted">No note was written.</span>}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -62,7 +70,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
               <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatINR(order.subtotal)}</dd></div>
               {order.discount > 0 && <div className="flex justify-between"><dt className="text-muted">Coupon {order.couponCode}</dt><dd>−{formatINR(order.discount)}</dd></div>}
               <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd>{order.shipping ? formatINR(order.shipping) : "Free"}</dd></div>
-              {order.giftBox && <div className="flex justify-between"><dt className="text-muted">Gift box &amp; note</dt><dd>{order.giftFee ? formatINR(order.giftFee) : "Free"}</dd></div>}
+              {giftBoxCountOf(order) > 0 && <div className="flex justify-between"><dt className="text-muted">{giftBoxCountOf(order) > 1 ? `Gift boxes (${giftBoxCountOf(order)}) & notes` : "Gift box & note"}</dt><dd>{order.giftFee ? formatINR(order.giftFee) : "Free"}</dd></div>}
               <div className="flex justify-between text-base font-semibold"><dt>Total</dt><dd>{formatINR(order.total)}</dd></div>
             </dl>
           </section>

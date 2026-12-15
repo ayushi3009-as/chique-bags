@@ -6,7 +6,7 @@ const STYLES: Record<string, string> = {
   PROCESSING: "bg-indigo-100 text-indigo-800",
   SHIPPED: "bg-violet-100 text-violet-800",
   DELIVERED: "bg-emerald-100 text-emerald-800",
-  CANCELLED: "bg-stone-200 text-stone-700",
+  CANCELLED: "bg-red-100 text-red-700",
 };
 
 export default function StatusBadge({ status }: { status: string }) {

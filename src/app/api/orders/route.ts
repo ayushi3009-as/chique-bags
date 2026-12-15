@@ -15,8 +15,12 @@ const schema = z.object({
   address: addressSchema,
   couponCode: z.string().trim().max(40).nullish(),
   expectedTotal: z.number().int().nonnegative().optional(),
+  // How many gift boxes (0 none, 1 for the whole bag, or one for each item) and the message for each box's card.
+  giftBoxes: z.number().int().min(0).max(50).optional(),
+  giftNotes: z.array(z.string().trim().max(200, "A gift note can be up to 200 characters")).max(50).optional(),
+  // The older single-box fields, still accepted from a checkout page that was opened before this change.
   giftBox: z.boolean().optional(),
-  giftNote: z.string().trim().max(200, "Gift note can be up to 200 characters").nullish(),
+  giftNote: z.string().trim().max(200, "A gift note can be up to 200 characters").nullish(),
 });
 
 // Anyone can order. A signed-in customer (including one who verified their email with a code at checkout) orders on
@@ -28,6 +32,8 @@ export async function POST(req: Request) {
   const parsed = await parseBody(req, schema);
   if ("error" in parsed) return parsed.error;
   const { email, items, address, couponCode, expectedTotal, giftBox, giftNote } = parsed.data;
+  const giftBoxes = parsed.data.giftBoxes ?? (giftBox ? 1 : 0);
+  const giftNotes = parsed.data.giftNotes ?? (giftNote ? [giftNote] : []);
 
   const contactEmail = user?.email ?? email ?? "";
 
@@ -50,8 +56,8 @@ export async function POST(req: Request) {
     items,
     couponCode,
     expectedTotal,
-    giftBox,
-    giftNote,
+    giftBoxes,
+    giftNotes,
   });
   if (!result.ok) return fail(result.error, result.status, { code: result.code, total: result.total });
 

@@ -1,5 +1,6 @@
 import type { Order, OrderItem } from "@prisma/client";
 import { PrintButton } from "@/components/store/AccountForms";
+import { giftBoxCountOf } from "@/lib/gift";
 import { computeGst, money, rupeesInWords } from "@/lib/gst";
 import type { Settings } from "@/lib/settings";
 import { formatDate } from "@/lib/utils";
@@ -123,13 +124,13 @@ export default function Invoice({
                       <td className="px-2 py-3 text-right font-medium">{rupees(i.price * i.quantity)}</td>
                     </tr>
                   ))}
-                  {order.giftBox && (
+                  {giftBoxCountOf(order) > 0 && (
                     <tr className="border-b border-line">
                       <td className="px-2 py-3">Gift box and note card</td>
                       {hsn && <td className="px-2 py-3 text-muted">{hsn}</td>}
-                      <td className="px-2 py-3 text-center">1</td>
+                      <td className="px-2 py-3 text-center">{giftBoxCountOf(order)}</td>
                       <td className="px-2 py-3 text-muted">{UNIT}</td>
-                      <td className="px-2 py-3 text-right">{order.giftFee > 0 ? rupees(order.giftFee) : "Free"}</td>
+                      <td className="px-2 py-3 text-right">{order.giftFee > 0 ? rupees(order.giftFee / giftBoxCountOf(order)) : "Free"}</td>
                       <td className="px-2 py-3 text-right font-medium">{order.giftFee > 0 ? rupees(order.giftFee) : "Free"}</td>
                     </tr>
                   )}

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
-import { uploadImages } from "@/lib/cloudinary-client";
+import { uploadImages } from "@/lib/upload-client";
 import { DEFAULT_GIFT_IMAGE, giftBoxPhoto } from "@/lib/gift";
 import type { Settings } from "@/lib/settings";
 
@@ -74,7 +74,7 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
         <h2 className="font-serif text-lg font-semibold sm:col-span-2">Gift box</h2>
         <label className="flex items-center gap-3 text-sm sm:col-span-2"><input type="checkbox" checked={giftOn} onChange={(e) => setGiftOn(e.target.checked)} className="h-4 w-4 accent-[#241f1a]" /> Let customers add a gift box and note</label>
         <div>
-          <label className="label" htmlFor="s-gift">Gift box price (₹, 0 = free)</label>
+          <label className="label" htmlFor="s-gift">Gift box price (₹ per box, 0 = free)</label>
           <input id="s-gift" type="number" inputMode="numeric" min={0} step={1} className="input" value={fee} onChange={(e) => setFee(e.target.value)} />
           <p className="mt-1.5 text-xs text-muted">Charged once per order, however many bags are in it. It is added at checkout and printed on the invoice.</p>
         </div>

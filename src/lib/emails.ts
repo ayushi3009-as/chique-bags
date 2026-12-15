@@ -1,3 +1,4 @@
+import { giftBoxCountOf, orderGiftBoxes } from "@/lib/gift";
 import { orderPath } from "@/lib/order-access";
 import type { Order, OrderItem } from "@prisma/client";
 import { sendMail } from "@/lib/mail";
@@ -41,13 +42,16 @@ function itemsTable(order: OrderWithItems): string {
 ${line("Subtotal", formatINR(order.subtotal))}
 ${order.discount ? line(`Coupon${order.couponCode ? ` (${e(order.couponCode)})` : ""}`, `−${formatINR(order.discount)}`) : ""}
 ${line("Shipping", order.shipping ? formatINR(order.shipping) : "Free")}
-${order.giftBox ? line("Gift box &amp; note", order.giftFee ? formatINR(order.giftFee) : "Free") : ""}
+${giftBoxCountOf(order) > 0 ? line(giftBoxCountOf(order) > 1 ? `Gift boxes (${giftBoxCountOf(order)}) &amp; notes` : "Gift box &amp; note", order.giftFee ? formatINR(order.giftFee) : "Free") : ""}
 ${line("Total", formatINR(order.total), true)}</table>`;
 }
 
 function giftBlock(order: Order): string {
-  if (!order.giftBox) return "";
-  return `<p style="font-size:14px;line-height:1.6;margin:0 0 14px;background:#f6efe3;border-radius:10px;padding:12px 14px"><strong>Gift box included</strong>${order.giftNote ? `<br>Note card: <em>“${e(order.giftNote)}”</em>` : ""}</p>`;
+  const boxes = orderGiftBoxes(order);
+  if (boxes.length === 0) return "";
+  const box = (b: { for: string; note: string }, i: number) =>
+    `${boxes.length > 1 ? `<br><strong>Box ${i + 1}${b.for ? ` (${e(b.for)})` : ""}:</strong> ` : "<br>"}${b.note ? `Note card: <em>“${e(b.note)}”</em>` : "No note card message"}`;
+  return `<p style="font-size:14px;line-height:1.6;margin:0 0 14px;background:#f6efe3;border-radius:10px;padding:12px 14px"><strong>${boxes.length > 1 ? `${boxes.length} gift boxes included` : "Gift box included"}</strong>${boxes.some((b) => b.note) ? boxes.map(box).join("") : ""}</p>`;
 }
 
 function addressBlock(order: Order): string {

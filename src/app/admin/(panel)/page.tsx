@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { Kpi, PageHead, Table, Td } from "@/components/admin/ui";
+import DashboardRangePicker from "@/components/admin/DashboardRangePicker";
 import SalesChart from "@/components/admin/SalesChart";
 import StatusBadge from "@/components/store/StatusBadge";
+import { buildSeries, resolveRange } from "@/lib/dashboard-range";
 import { prisma } from "@/lib/db";
 import { formatDate, formatINR } from "@/lib/utils";
 
@@ -11,17 +13,17 @@ export const dynamic = "force-dynamic";
 
 const SOLD = ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"] as const;
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ range?: string; from?: string; to?: string }> }) {
   const now = new Date();
-  const dayKey = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-  const since = new Date(now.getTime() - 7 * 86400_000);
+  const range = resolveRange(await searchParams, now);
+  const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-  const [revenue, orderCount, customers, products, recentWeek, recent, attention, toShip, lowStock] = await Promise.all([
+  const [revenue, orderCount, customers, products, inRange, recent, attention, toShip, lowStock] = await Promise.all([
     prisma.order.aggregate({ where: { status: { in: [...SOLD] } }, _sum: { total: true } }),
     prisma.order.count({ where: { status: { in: [...SOLD] } } }),
     prisma.user.count({ where: { role: "CUSTOMER" } }),
     prisma.product.count({ where: { isActive: true } }),
-    prisma.order.findMany({ where: { status: { in: [...SOLD] }, createdAt: { gte: since } }, select: { total: true, createdAt: true } }),
+    prisma.order.findMany({ where: { status: { in: [...SOLD] }, createdAt: { gte: range.start, lt: range.end } }, select: { total: true, createdAt: true } }),
     prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 6, include: { items: true }, where: { NOT: { status: "PENDING" } } }),
     prisma.order.findMany({ where: { needsAttention: true }, select: { id: true, orderNumber: true, notes: true } }),
     prisma.order.count({ where: { status: { in: ["CONFIRMED", "PROCESSING"] } } }),
@@ -30,18 +32,9 @@ export default async function DashboardPage() {
 
   const pendingReturns = await prisma.returnRequest.count({ where: { status: "REQUESTED" } });
 
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(now.getTime() - (6 - i) * 86400_000);
-    return { key: dayKey(d), day: d.toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }), sales: 0, orders: 0 };
-  });
-  for (const o of recentWeek) {
-    const slot = days.find((d) => d.key === dayKey(o.createdAt));
-    if (slot) {
-      slot.sales += o.total;
-      slot.orders += 1;
-    }
-  }
-  const today = days[6];
+  const points = buildSeries(range, inRange);
+  const rangeSales = inRange.reduce((n, o) => n + o.total, 0);
+  const todays = inRange.filter((o) => o.createdAt.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === today);
 
   return (
     <>
@@ -73,10 +66,11 @@ export default async function DashboardPage() {
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <section className="card p-6">
           <div className="mb-4 flex items-end justify-between">
-            <h2 className="font-serif text-xl font-semibold">Last 7 days</h2>
-            <p className="text-sm text-muted">Today: <strong className="text-ink">{formatINR(today.sales)}</strong> · {today.orders} orders</p>
+            <h2 className="font-serif text-xl font-semibold">{range.title}</h2>
+            <p className="text-right text-sm text-muted">Total: <strong className="text-ink">{formatINR(rangeSales)}</strong> · {inRange.length} order{inRange.length === 1 ? "" : "s"}{range.to === today && <><br />Today: <strong className="text-ink">{formatINR(todays.reduce((n, o) => n + o.total, 0))}</strong> · {todays.length} order{todays.length === 1 ? "" : "s"}</>}</p>
           </div>
-          <SalesChart data={days.map(({ day, sales, orders }) => ({ day, sales, orders }))} />
+          <DashboardRangePicker range={range} today={today} />
+          <SalesChart data={points} />
         </section>
 
         <section className="card p-6">

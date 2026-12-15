@@ -1,3 +1,4 @@
+import { giftBoxCountOf, giftBoxWord, orderGiftBoxes } from "@/lib/gift";
 import PayNowButton from "@/components/store/PayNowButton";
 import Image from "next/image";
 import Link from "next/link";
@@ -78,7 +79,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <div className="flex justify-between"><span className="text-muted">Subtotal</span><span>{formatINR(order.subtotal)}</span></div>
             {order.discount > 0 && <div className="flex justify-between"><span className="text-muted">Coupon {order.couponCode}</span><span className="text-berry">−{formatINR(order.discount)}</span></div>}
             <div className="flex justify-between"><span className="text-muted">Shipping</span><span>{order.shipping ? formatINR(order.shipping) : "Free"}</span></div>
-            {order.giftBox && <div className="flex justify-between"><span className="text-muted">Gift box &amp; note</span><span>{order.giftFee ? formatINR(order.giftFee) : "Free"}</span></div>}
+            {giftBoxCountOf(order) > 0 && <div className="flex justify-between"><span className="text-muted">{giftBoxCountOf(order) > 1 ? `Gift boxes (${giftBoxCountOf(order)}) & notes` : "Gift box & note"}</span><span>{order.giftFee ? formatINR(order.giftFee) : "Free"}</span></div>}
             <div className="flex justify-between border-t border-line pt-3 text-base font-semibold"><span>Total</span><span>{formatINR(order.total)}</span></div>
             <p className="pt-1 text-xs text-muted">{order.paymentStatus === "REFUNDED" ? "Refunded in full" : order.paymentStatus === "PARTIALLY_REFUNDED" ? `Paid online · ${formatINR(order.refundedAmount)} refunded` : paid ? "Paid online" : "Awaiting payment"}</p>
             {order.paymentMethod === "ONLINE" && order.status !== "CANCELLED" && (order.paymentStatus === "UNPAID" || order.paymentStatus === "FAILED") && (
@@ -89,10 +90,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <h3 className="mb-2 font-serif text-lg font-semibold">Delivering to</h3>
             <p className="leading-relaxed text-muted">{a.name}<br />{a.line1}{a.line2 && `, ${a.line2}`}<br />{a.city}, {a.state} {a.pincode}<br />{a.phone}</p>
           </section>
-          {order.giftBox && (
+          {giftBoxCountOf(order) > 0 && (
             <section className="card p-6 text-sm">
-              <h3 className="mb-2 flex items-center gap-2 font-serif text-lg font-semibold"><Gift size={17} className="text-rose" /> Gift box</h3>
-              <p className="text-muted">{order.giftNote ? <>Your note: <em>“{order.giftNote}”</em></> : "Packed in our gift box."}</p>
+              <h3 className="mb-2 flex items-center gap-2 font-serif text-lg font-semibold"><Gift size={17} className="text-rose" /> {giftBoxWord(giftBoxCountOf(order))}</h3>
+              <ul className="space-y-2 text-muted">
+                {orderGiftBoxes(order).map((b, i) => (
+                  <li key={i}>{giftBoxCountOf(order) > 1 && <span className="font-medium text-ink">Box {i + 1}{b.for ? ` · ${b.for}` : ""}: </span>}{b.note ? <>Your note: <em>“{b.note}”</em></> : "Packed in our gift box."}</li>
+                ))}
+              </ul>
             </section>
           )}
           {(order.returns.length > 0 || returnable || order.status === "DELIVERED") && (

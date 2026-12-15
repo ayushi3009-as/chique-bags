@@ -11,6 +11,7 @@ import PriceSummary from "@/components/store/PriceSummary";
 import { usePricing } from "@/components/store/usePricing";
 import { hasAutoName } from "@/lib/guest-account";
 import { payWithRazorpay, preloadRazorpay, type PaymentSession } from "@/lib/razorpay-client";
+import { GIFT_NOTE_MAX, giftBoxLabels } from "@/lib/gift";
 import { nameWithColour } from "@/lib/product-name";
 import { cn, formatINR } from "@/lib/utils";
 
@@ -46,8 +47,15 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
   const [selected, setSelected] = useState<string | "new">(addresses[0]?.id ?? "new");
   const [form, setForm] = useState<Addr>({ ...EMPTY, name: user && !hasAutoName(user) ? user.name : "", phone: user?.phone ?? "" });
   const [saveAddress, setSaveAddress] = useState(true);
-  const [giftBox, setGiftBox] = useState(false);
-  const [giftNote, setGiftNote] = useState("");
+  // Gift boxes: none, one for the whole bag, or (when there is more than one item) one for each item. Every box has its own card.
+  const [giftOn, setGiftOn] = useState(false);
+  const [giftEach, setGiftEach] = useState(false);
+  const [giftNotes, setGiftNotes] = useState<string[]>([]);
+  const units = cart.items.reduce((n, i) => n + i.quantity, 0);
+  const giftBoxes = !giftOn ? 0 : giftEach && units > 1 ? units : 1;
+  const boxLabels = giftBoxLabels(cart.items.map((i) => ({ name: i.variantName ? `${i.name} (${i.variantName})` : i.name, quantity: i.quantity })), giftBoxes);
+  const noteAt = (i: number) => giftNotes[i] ?? "";
+  const setNoteAt = (i: number, value: string) => setGiftNotes((prev) => Array.from({ length: Math.max(prev.length, i + 1) }, (_, k) => (k === i ? value : prev[k] ?? "")));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [testPay, setTestPay] = useState<{ orderId: string; token: string | null } | null>(null);
@@ -55,7 +63,7 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
   const pendingRef = useRef<{ sig: string; orderId: string; token: string | null } | null>(null);
 
   // The cart is priced again when the customer signs in, because some coupons only work for a signed-in account.
-  const { data, error } = usePricing(cart.items, coupon, cart.ready, giftBox, user?.id);
+  const { data, error } = usePricing(cart.items, coupon, cart.ready, giftBoxes, user?.id);
 
   // The email is optional. With one, the order confirmation and updates are emailed. Verifying it with a 6-digit code is
   // a further option: it signs the customer in (creating their account if they are new) so they can use coupons and track
@@ -193,7 +201,7 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
     const address = selected === "new" ? form : addresses.find((a) => a.id === selected)!;
     if (!address) return;
     setBusy(true);
-    const sig = JSON.stringify([cart.items.map((i) => [i.variantId, i.quantity]), address, user?.id ?? normEmail, data?.couponCode ?? null, data?.total ?? null, giftBox, giftBox ? giftNote : ""]);
+    const sig = JSON.stringify([cart.items.map((i) => [i.variantId, i.quantity]), address, user?.id ?? normEmail, data?.couponCode ?? null, data?.total ?? null, giftBoxes, Array.from({ length: giftBoxes }, (_, i) => noteAt(i))]);
 
     // Same bag, address and total as an unpaid order we already created? Resume that order.
     if (pendingRef.current?.sig === sig) {
@@ -208,8 +216,8 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
       address,
       couponCode: data?.couponCode ?? null,
       expectedTotal: data?.total,
-      giftBox,
-      giftNote: giftBox ? giftNote : null,
+      giftBoxes,
+      giftNotes: Array.from({ length: giftBoxes }, (_, i) => noteAt(i)),
     });
 
     if (!res.ok) {
@@ -334,19 +342,39 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
           {gift.enabled && (
             <section className="card p-6">
               <h2 className="mb-4 flex items-center gap-3 font-serif text-xl font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm text-white">3</span> Gift options</h2>
-              <label className={cn("flex cursor-pointer items-start gap-4 rounded-sm border-[1.5px] p-4", giftBox ? "border-ink bg-cream" : "border-[#e3d8c6]")}>
-                <input type="checkbox" className="mt-1 h-4 w-4 accent-[#241f1a]" checked={giftBox} onChange={(e) => setGiftBox(e.target.checked)} />
+              <label className={cn("flex cursor-pointer items-start gap-4 rounded-sm border-[1.5px] p-4", giftOn ? "border-ink bg-cream" : "border-[#e3d8c6]")}>
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-[#241f1a]" checked={giftOn} onChange={(e) => setGiftOn(e.target.checked)} />
                 {gift.image && <span className="relative hidden h-20 w-20 shrink-0 overflow-hidden rounded-sm bg-white sm:block"><Image src={gift.image} alt="" fill sizes="80px" className="object-cover object-[50%_58%]" /></span>}
                 <span className="text-sm">
-                  <span className="flex items-center gap-2 font-semibold"><Gift size={17} /> Add a gift box {gift.fee > 0 ? `for ${formatINR(gift.fee)}` : "(free)"}</span>
+                  <span className="flex items-center gap-2 font-semibold"><Gift size={17} /> Add a gift box {gift.fee > 0 ? `for ${formatINR(gift.fee)}${units > 1 ? " per box" : ""}` : "(free)"}</span>
                   <span className="text-muted">Your bag arrives in our signature gift box with tissue and ribbon, with a handwritten note card from you.</span>
                 </span>
               </label>
-              {giftBox && (
-                <div className="mt-4">
-                  <label className="label" htmlFor="gift-note">Your message (optional, we'll write it on the card)</label>
-                  <textarea id="gift-note" className="input min-h-24" maxLength={200} placeholder="Happy birthday! Wishing you the best year yet." value={giftNote} onChange={(e) => setGiftNote(e.target.value)} />
-                  <p className="mt-1 text-right text-xs text-muted">{giftNote.length}/200</p>
+              {giftOn && units > 1 && (
+                <fieldset className="mt-4 space-y-3">
+                  <legend className="label">You have {units} items. How should we pack them?</legend>
+                  <label className={cn("flex cursor-pointer items-start gap-3 rounded-sm border-[1.5px] p-4 text-sm", !giftEach ? "border-ink bg-cream" : "border-[#e3d8c6]")}>
+                    <input type="radio" name="gift-mode" className="mt-1 h-4 w-4 accent-[#241f1a]" checked={!giftEach} onChange={() => setGiftEach(false)} />
+                    <span><span className="block font-semibold">All items in one gift box</span><span className="text-muted">1 box and 1 note card{gift.fee > 0 ? ` · ${formatINR(gift.fee)}` : ""}</span></span>
+                  </label>
+                  <label className={cn("flex cursor-pointer items-start gap-3 rounded-sm border-[1.5px] p-4 text-sm", giftEach ? "border-ink bg-cream" : "border-[#e3d8c6]")}>
+                    <input type="radio" name="gift-mode" className="mt-1 h-4 w-4 accent-[#241f1a]" checked={giftEach} onChange={() => setGiftEach(true)} />
+                    <span><span className="block font-semibold">Each item in its own gift box</span><span className="text-muted">{units} boxes and {units} note cards{gift.fee > 0 ? ` · ${units} × ${formatINR(gift.fee)} = ${formatINR(units * gift.fee)}` : ""}</span></span>
+                  </label>
+                </fieldset>
+              )}
+              {giftOn && (
+                <div className="mt-4 space-y-4">
+                  {boxLabels.map((label, i) => (
+                    <div key={i}>
+                      <label className="label" htmlFor={`gift-note-${i}`}>{giftBoxes > 1 ? `Note card ${i + 1} of ${giftBoxes}, for ${label}` : "Your message"} (optional, we'll write it on the card)</label>
+                      <textarea id={`gift-note-${i}`} className="input min-h-24" maxLength={GIFT_NOTE_MAX} placeholder="Happy birthday! Wishing you the best year yet." value={noteAt(i)} onChange={(e) => setNoteAt(i, e.target.value)} />
+                      <p className="mt-1 text-right text-xs text-muted">{noteAt(i).length}/{GIFT_NOTE_MAX}</p>
+                    </div>
+                  ))}
+                  {giftBoxes > 1 && (
+                    <button type="button" className="text-xs font-semibold underline underline-offset-4" onClick={() => setGiftNotes(Array.from({ length: giftBoxes }, () => noteAt(0)))}>Use the first message on every card</button>
+                  )}
                 </div>
               )}
             </section>

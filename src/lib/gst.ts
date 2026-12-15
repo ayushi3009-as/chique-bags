@@ -1,5 +1,6 @@
 import type { Order, OrderItem } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { giftBoxCountOf } from "@/lib/gift";
 import type { Settings } from "@/lib/settings";
 
 // Money here is worked in paise (integers) so the tax columns always add up to the order total.
@@ -40,7 +41,7 @@ export function computeGst(order: Order & { items: OrderItem[] }, settings: Pick
   const intraState = Boolean(settings.businessState) && norm(addr.state ?? "") === norm(settings.businessState);
 
   const gross = order.items.map((i) => ({ description: i.name + (i.variantName ? ` (${i.variantName})` : ""), quantity: i.quantity, paise: i.price * i.quantity * 100, gift: false }));
-  if (order.giftFee > 0) gross.push({ description: "Gift box and note card", quantity: 1, paise: order.giftFee * 100, gift: true });
+  if (order.giftFee > 0) gross.push({ description: "Gift box and note card", quantity: giftBoxCountOf(order) || 1, paise: order.giftFee * 100, gift: true });
 
   const productGross = order.items.reduce((s, i) => s + i.price * i.quantity * 100, 0);
   const discountPaise = order.discount * 100;
