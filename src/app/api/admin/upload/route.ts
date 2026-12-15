@@ -8,5 +8,5 @@ export const maxDuration = 30;
 export async function POST(req: Request) {
   const denied = await adminGuard();
   if (denied) return denied;
-  return handlePhotoUpload(req, "chique-bags/products", 80);
+  return handlePhotoUpload(req, "chique-bags/products", 80, true);
 }

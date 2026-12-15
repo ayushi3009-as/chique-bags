@@ -20,7 +20,9 @@ let cached: R2Config | null | undefined;
 
 export function getR2(): R2Config | null {
   if (cached !== undefined) return cached;
-  const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL, R2_ENDPOINT } = process.env;
+  // A space or line break pasted along with a value is a common slip and makes the keys fail, so every value is trimmed.
+  const env = (name: string) => (process.env[name] ?? "").trim().replace(/^["\x27]|["\x27]$/g, "");
+  const [R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL, R2_ENDPOINT] = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL", "R2_ENDPOINT"].map(env);
   const endpoint = R2_ENDPOINT || (R2_ACCOUNT_ID ? `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com` : "");
   if (!endpoint || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET || !R2_PUBLIC_URL) {
     cached = null;
@@ -49,10 +51,12 @@ export async function putObject(key: string, body: Uint8Array | ArrayBuffer | Bu
   const r2 = getR2();
   if (!r2) throw new Error("Cloudflare R2 is not set up.");
   const url = `${r2.endpoint}/${r2.bucket}/${key.split("/").map(encodeURIComponent).join("/")}`;
+  // The size is stated outright: on Vercel the request was otherwise sent without it and R2 answered 411 (MissingContentLength).
+  const bytes = new Uint8Array(body as ArrayBuffer);
   const res = await r2.client.fetch(url, {
     method: "PUT",
-    body: body as BodyInit,
-    headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=31536000, immutable" },
+    body: bytes,
+    headers: { "Content-Type": contentType, "Content-Length": String(bytes.byteLength), "Cache-Control": "public, max-age=31536000, immutable" },
   });
   if (!res.ok) throw new Error(`R2 refused ${key}: ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
   return publicUrlFor(key);

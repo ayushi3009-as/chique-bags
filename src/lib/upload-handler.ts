@@ -6,7 +6,8 @@ import { isR2Configured } from "@/lib/r2";
 export const MAX_UPLOAD_BYTES = 4_200_000;
 
 /** Receives one photo, stores it in every width in Cloudflare R2 and answers with its link. */
-export async function handlePhotoUpload(req: Request, folder: string, quality: number): Promise<Response> {
+/** `showDetail` adds the technical reason to the answer. Only for the signed-in admin, never for customers. */
+export async function handlePhotoUpload(req: Request, folder: string, quality: number, showDetail = false): Promise<Response> {
   if (!isR2Configured()) return fail("Photo upload isn't set up yet. Paste image links instead.", 503);
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
@@ -18,6 +19,7 @@ export async function handlePhotoUpload(req: Request, folder: string, quality: n
   } catch (err) {
     console.error("[upload] failed", err);
     const unreadable = err instanceof Error && /not a photo|unsupported image|Input buffer|corrupt/i.test(err.message);
-    return fail(unreadable ? "This file could not be read as a photo. Please use a JPG, PNG or WebP image." : "The photo could not be saved. Please try again.", unreadable ? 400 : 502);
+    const detail = showDetail && err instanceof Error ? { detail: err.message.slice(0, 300) } : {};
+    return fail(unreadable ? "This file could not be read as a photo. Please use a JPG, PNG or WebP image." : "The photo could not be saved. Please try again.", unreadable ? 400 : 502, detail);
   }
 }

@@ -45,7 +45,7 @@ export async function uploadImages(files: FileList | File[], endpoint = "/api/ad
     fd.append("file", photo, file.name.replace(/\.[^.]+$/, "") + (photo.type === "image/jpeg" ? ".jpg" : ""));
     const res = await fetch(endpoint, { method: "POST", body: fd });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error ?? "Upload failed");
+    if (!res.ok) throw new Error((data.error ?? "Upload failed") + (data.detail ? ` (${data.detail})` : ""));
     urls.push(data.url);
   }
   return urls;
