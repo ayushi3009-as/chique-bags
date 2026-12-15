@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
-import { uploadImages } from "@/lib/cloudinary-client";
+import { uploadImages } from "@/lib/upload-client";
 import { formatINR } from "@/lib/utils";
 
 interface Item { id: string; name: string; variantName: string | null; quantity: number; price: number }
@@ -40,7 +40,7 @@ export default function ReturnRequestForm({ orderId, items, mode = "customer" }:
     setUploading(true);
     setError(null);
     try {
-      const urls = await uploadImages(files, admin ? "/api/admin/cloudinary-signature" : "/api/account/upload-signature");
+      const urls = await uploadImages(files, admin ? "/api/admin/upload" : "/api/account/upload");
       setPhotos((p) => [...p, ...urls]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");

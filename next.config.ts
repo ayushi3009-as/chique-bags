@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // Photos come from Cloudinary already resized (see the loader), so nothing is converted on Vercel.
+    // Photos are stored already resized (in Cloudflare R2, or still on Cloudinary for old links: see the loader), so nothing is converted on Vercel.
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
     // Fewer sizes means fewer different versions of each photo are ever created.

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { fail, limit, ok, parseBody } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth";
 import { canRequestReturn, createReturn } from "@/lib/returns";
+import { getR2 } from "@/lib/r2";
 import { returnBody } from "@/lib/return-schema";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +24,9 @@ export async function POST(req: Request) {
   if ((d.reason === "DAMAGED" || d.reason === "DEFECTIVE") && d.photos.length === 0) {
     return fail("Please add at least one clear photo of the problem.", 400);
   }
-  // Photos must come from our own Cloudinary account.
-  const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-  if (cloud && d.photos.some((p) => !p.startsWith(`https://res.cloudinary.com/${cloud}/`))) return fail("Invalid photo.", 400);
+  // Photos must come from our own storage (the photos the upload route saved).
+  const storage = getR2()?.publicUrl;
+  if (storage && d.photos.some((p) => !p.startsWith(`${storage}/`))) return fail("Invalid photo.", 400);
 
   const res = await createReturn({ order, userId: user.id, reason: d.reason, details: d.details, photos: d.photos, items: d.items });
   if (!res.ok) return fail(res.error, res.status);
